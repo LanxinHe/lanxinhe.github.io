@@ -1,0 +1,197 @@
+"use strict";
+
+const root = document.documentElement;
+const header = document.querySelector(".masthead");
+const monogram = header.querySelector(".monogram");
+const latinName = monogram.getAttribute("aria-label");
+// Only localize the profile name. Keep publication bylines as written.
+const authorLabels = document.querySelectorAll("[data-author]");
+const nav = header.querySelector("nav");
+const languages = header.querySelector(".languages");
+const buttons = [...languages.querySelectorAll("button")];
+const pageLinks = document.querySelectorAll('a[href^="."][href*=".html"]');
+const noteBody = document.querySelector(".note-body");
+const filters = document.querySelector(".filters");
+const navItems = Array.from(nav.querySelectorAll('a[href^="#"]:not([aria-current="page"]), a[data-section]'), link => ({
+  link,
+  section: document.getElementById(link.dataset.section || link.hash.slice(1))
+}));
+const translations = Array.from(document.querySelectorAll("[data-zh]"), element => ({
+  element, en: element.textContent, fr: element.dataset.fr, zh: element.dataset.zh
+}));
+const illustrations = Array.from(document.querySelectorAll("img[data-zh-alt]"), img => ({
+  img, en: img.alt, fr: img.dataset.frAlt, zh: img.dataset.zhAlt
+}));
+
+function markSection() {
+  if (!navItems.length) return;
+  const cutoff = header.offsetHeight + 24;
+  let active = navItems[0];
+  for (const item of navItems) {
+    if (item.section.getBoundingClientRect().top <= cutoff) active = item;
+  }
+  // On tall screens the last two links may scroll to the same position.
+  if (window.scrollY > 0 && window.innerHeight + window.scrollY >= root.scrollHeight - 3) {
+    const target = navItems.find(item => item.section.id === location.hash.slice(1));
+    active = target && target.section.getBoundingClientRect().top >= header.offsetHeight - 3
+      ? target : navItems[navItems.length - 1];
+  }
+  for (const item of navItems) {
+    if (item === active) item.link.setAttribute("aria-current", "location");
+    else item.link.removeAttribute("aria-current");
+  }
+}
+
+function localizedURL(href, lang) {
+  const url = new URL(href);
+  if (lang === "en") url.searchParams.delete("lang");
+  else url.searchParams.set("lang", lang);
+  return url.href;
+}
+
+// Pandoc separates math from ordinary text and code in the generated notes.
+if (noteBody && window.katex) {
+  for (const formula of noteBody.querySelectorAll(".math")) {
+    window.katex.render(formula.textContent, formula, {
+      displayMode: formula.classList.contains("display"),
+      throwOnError: false
+    });
+  }
+}
+
+function setLanguage(requested) {
+  const selected = buttons.find(button => button.lang.split("-")[0] === requested) || buttons[0];
+  const lang = selected.lang.split("-")[0];
+  // Keep the text being read in view when the translation changes line breaks.
+  const start = header.offsetHeight;
+  const anchor = [...document.querySelectorAll("main section:not([hidden]), .paper, .note-link")]
+    .find(el => el.getBoundingClientRect().bottom > start + 10);
+  const oldTop = anchor?.getBoundingClientRect().top;
+  root.lang = selected.lang;
+  const authorName = lang === "zh" ? monogram.dataset.zhName : latinName;
+  monogram.setAttribute("aria-label", authorName);
+  for (const label of authorLabels) {
+    label.textContent = authorName;
+    label.lang = selected.lang;
+  }
+  for (const entry of translations) {
+    // Notes share their English text with the French interface.
+    entry.element.textContent = entry[lang] ?? entry.en;
+    if (entry.fr === undefined) entry.element.lang = lang === "zh" ? selected.lang : "en";
+  }
+  if (noteBody) {
+    const active = noteBody.querySelector(lang === "zh" ? '[lang="zh-CN"]' : '[lang="en"]')
+      || noteBody.firstElementChild;
+    for (const version of noteBody.children) version.hidden = version !== active;
+  }
+  for (const entry of illustrations) entry.img.alt = entry[lang];
+  for (const link of pageLinks) link.href = localizedURL(link.href, lang);
+  nav.setAttribute("aria-label", {en: "Sections", fr: "Navigation principale", zh: "页面导航"}[lang]);
+  languages.setAttribute("aria-label", {en: "Language", fr: "Langue", zh: "语言"}[lang]);
+  filters?.setAttribute("aria-label", {en: "Publication type", fr: "Type de publication", zh: "论文类型"}[lang]);
+  for (const button of buttons) button.setAttribute("aria-pressed", String(button === selected));
+  if (anchor && window.scrollY > 0) {
+    window.scrollBy({top: anchor.getBoundingClientRect().top - oldTop, behavior: "instant"});
+  }
+  markSection();
+}
+
+for (const button of buttons) {
+  button.addEventListener("click", () => {
+    const lang = button.lang.split("-")[0];
+    setLanguage(lang);
+    if (location.protocol !== "file:") {
+      history.replaceState(history.state, "", localizedURL(location.href, lang));
+    }
+  });
+}
+function readLanguage() {
+  setLanguage(new URLSearchParams(location.search).get("lang") || "en");
+}
+readLanguage();
+if (location.protocol !== "file:") window.addEventListener("popstate", readLanguage);
+window.addEventListener("hashchange", markSection);
+window.addEventListener("scroll", markSection, { passive: true });
+window.addEventListener("resize", markSection);
+window.addEventListener("load", markSection);
+
+if (filters) {
+  const controls = filters.querySelectorAll("button");
+  const entries = [...document.querySelectorAll(".entry")];
+  const years = document.querySelectorAll(".year-group");
+  for (const control of controls) {
+    const type = control.dataset.filter;
+    const matches = entry => type === "all" || entry.dataset.type === type;
+    control.querySelector(".total").textContent = entries.filter(matches).length;
+    control.addEventListener("click", () => {
+      for (const button of controls) button.setAttribute("aria-pressed", String(button === control));
+      for (const entry of entries) entry.hidden = !matches(entry);
+      for (const year of years) year.hidden = !year.querySelector(".entry:not([hidden])");
+    });
+  }
+  filters.hidden = false;
+}
+
+// Original schematic illustrations for each paper, independent of the published figures.
+function dot(ctx, x, y, radius, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, 2 * Math.PI);
+  ctx.fill();
+}
+
+function drawFigures() {
+  const blue = "#244987";
+  const red = "#d65830";
+  const backgrounds = ["#e0eaf5", "#f7e4d6", "#e0eae5"];
+  document.querySelectorAll(".figure").forEach((canvas, index) => {
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = backgrounds[index];
+    ctx.fillRect(0, 0, 180, 112);
+    if (canvas.dataset.plot === "diffusion") {
+      // Deterministic clusters, gradually resolving from left to right.
+      for (let column = 0; column < 3; column++) {
+        for (let i = 0; i < 215; i++) {
+          const angle = 2.4 * i;
+          const r = (25 - column * 10) * Math.pow((i * 13 % 215) / 215, .72);
+          const x = 33 + column * 57 + (i % 2 ? 11 : -11) + Math.cos(angle) * r;
+          const y = 56 + (i % 4 < 2 ? -17 : 17) + Math.sin(angle) * r;
+          ctx.globalAlpha = .45 + .22 * column;
+          dot(ctx, x, y, 1, i % 4 === 1 ? red : blue);
+        }
+      }
+    } else if (canvas.dataset.plot === "contours") {
+      ctx.lineWidth = .85;
+      for (let i = 1; i < 15; i++) {
+        ctx.strokeStyle = i % 3 === 0 ? red : blue;
+        ctx.globalAlpha = 1 - i * .035;
+        ctx.beginPath();
+        ctx.ellipse(90, 56, 7 + i * 5.2, 3 + i * 2.4, -.52, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+      dot(ctx, 90, 56, 3, red);
+    } else {
+      ctx.lineWidth = .8;
+      ctx.strokeStyle = blue;
+      for (let i = 0; i < 15; i++) {
+        ctx.beginPath();
+        for (let x = -70; x <= 70; x++) {
+          ctx.lineTo(72 + x + i * 2.7, 57 + i * 2.65 - x * x * .009);
+        }
+        ctx.stroke();
+      }
+      ctx.strokeStyle = red;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const steps = [[30, 20], [48, 51], [82, 61], [97, 82]];
+      for (const [x, y] of steps) ctx.lineTo(x, y);
+      ctx.stroke();
+      for (const [x, y] of steps) dot(ctx, x, y, 3.4, red);
+    }
+  });
+}
+
+drawFigures();
+markSection();
