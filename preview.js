@@ -105,15 +105,43 @@ for (const button of buttons) {
     }
   });
 }
+// Bookmarks from the original single-page gallery still reach the pictures.
+function openOldGalleryLink() {
+  if (document.body.id === "about" && location.hash === "#beyond-research") {
+    location.replace(document.querySelector('nav a[href*="beyond-research.html"]').href);
+  }
+}
 function readLanguage() {
   setLanguage(new URLSearchParams(location.search).get("lang") || "en");
 }
 readLanguage();
+openOldGalleryLink();
+window.addEventListener("hashchange", openOldGalleryLink);
 if (location.protocol !== "file:") window.addEventListener("popstate", readLanguage);
 window.addEventListener("hashchange", markSection);
 window.addEventListener("scroll", markSection, { passive: true });
 window.addEventListener("resize", markSection);
 window.addEventListener("load", markSection);
+
+// Retain the full-size image links for new tabs and browsers without dialog support.
+const enlargement = document.querySelector(".enlargement");
+if (enlargement?.showModal) {
+  const fullImage = document.createElement("img");
+  enlargement.append(fullImage);
+  for (const artwork of document.querySelectorAll(".gallery a")) {
+    artwork.setAttribute("aria-haspopup", "dialog");
+    artwork.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      fullImage.src = artwork.href;
+      fullImage.alt = artwork.querySelector("img").alt;
+      enlargement.showModal();
+    });
+  }
+  enlargement.addEventListener("click", event => {
+    if (event.target === enlargement || event.target === fullImage) enlargement.close();
+  });
+}
 
 if (filters) {
   const controls = filters.querySelectorAll("button");
