@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="30" viewBox="0 0 28 30">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.8 27.1 8.6 21C4 18.5.8 12.1 2.7 9.3Q4 7.3 6 8.3C4 2.2 10.1-.6 12 5Q15.6-.6 18 5.2Q18.6 6.7 18.3 8C22 5.1 25.2 8.5 24 12.3Q23.6 15.6 20.9 19L23.4 25.3Q17.2 29 9.8 27.1Z" stroke="#fffdf7" stroke-width="4" fill="#fffdf7"/>
+    <path d="M9 22.5Q12.4 24.7 15.9 22.8Q18 19.8 21.3 20.9L23.4 25.3Q17.2 29 9.8 27.1Z" fill="#f3a05d"/>
+    <path d="M14.4 27.3 12.9 23.8 16 26.9M18.5 26.5 18.6 22.9 20.4 26.3" fill="#cc663a"/>
+    <path d="M9.8 27.1 8.6 21C4 18.5.8 12.1 2.7 9.3Q4 7.3 6 8.3C4 2.2 10.1-.6 12 5Q15.6-.6 18 5.2Q18.6 6.7 18.3 8C22 5.1 25.2 8.5 24 12.3Q23.6 15.6 20.9 19L23.4 25.3Q17.2 29 9.8 27.1Z" fill="none" stroke="#172b42" stroke-width="1.6"/>
+    <path d="m6 8.3.6 1M12 5l.1 1m6.2 2-.4 1.1" stroke="#172b42" stroke-width="1.3"/>
+    <g fill="#e78379">
+      <ellipse cx="5.9" cy="12.6" rx="1.45" ry="2.1" transform="rotate(-27 5.9 12.6)"/>
+      <ellipse cx="9.35" cy="7.9" rx="1.55" ry="2.2" transform="rotate(-14 9.35 7.9)"/>
+      <ellipse cx="15.1" cy="7.5" rx="1.55" ry="2.2" transform="rotate(8 15.1 7.5)"/>
+      <ellipse cx="20.35" cy="11.8" rx="1.45" ry="2.1" transform="rotate(22 20.35 11.8)"/>
+      <path d="M8.6 17.6C8.3 16 10 15.3 10.8 13.5Q12.8 9.4 15.5 13.2C17 15.2 19.2 15.4 18.4 17.6S15.1 18.3 13.7 18.7C11.3 19.6 9.1 20.1 8.6 17.6Z"/>
+    </g>
+  </g>
+</svg>

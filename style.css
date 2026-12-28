@@ -54,6 +54,23 @@ button:focus-visible, a:focus-visible {
   outline-offset: 6px;
 }
 ::selection { color: var(--paper); background: var(--accent); }
+
+/* Each tail points at (2, 2). The paw clicks at its raised toe. */
+@media screen and (hover: hover) and (pointer: fine) and (not (forced-colors: active)) {
+  :root {
+    cursor: url("assets/cursors/ginger-tail.svg") 2 2, url("assets/cursors/ginger-tail.png") 2 2, auto;
+    --paw: url("assets/cursors/ginger-paw.svg") 9 2, url("assets/cursors/ginger-paw.png") 9 2;
+  }
+  .beyond {
+    cursor: url("assets/cursors/grey-tail.svg") 2 2, url("assets/cursors/grey-tail.png") 2 2, auto;
+  }
+  .beyond, a[href*="beyond-research.html"] {
+    --paw: url("assets/cursors/grey-paw.svg") 9 2, url("assets/cursors/grey-paw.png") 9 2;
+  }
+  :where(h1, h2, h3, p, .note-body):not(:where(a *)) { cursor: auto; }
+  a[href], button:enabled { cursor: var(--paw), pointer; }
+}
+
 .wrap { width: min(86%, 1216px); margin-inline: auto; }
 .masthead, nav, .actions, .masthead a, .primary, .profiles, .profiles a, footer {
   display: flex;
