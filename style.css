@@ -491,6 +491,14 @@ h3 {
   text-wrap: pretty;
 }
 .paper h3 a::before, .entry h3 a::before { content: ""; position: absolute; inset: 0; }
+.paper-highlight {
+  color: var(--text);
+  font-size: clamp(15px, 1.16vw, 17px);
+  line-height: 1.55;
+  text-wrap: pretty;
+  margin-top: 10px;
+}
+.paper-highlight:lang(zh) { line-height: 1.75; }
 .authors { color: var(--muted); font-size: 14px; line-height: 1.6; margin-top: 9px; }
 .authors strong { color: var(--ink); font-weight: 650; }
 .paper-arrow {

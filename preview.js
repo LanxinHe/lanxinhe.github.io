@@ -77,7 +77,7 @@ function setLanguage(requested) {
   for (const entry of translations) {
     // Notes share their English text with the French interface.
     entry.element.textContent = entry[lang] ?? entry.en;
-    if (entry.fr === undefined) entry.element.lang = lang === "zh" ? selected.lang : "en";
+    entry.element.lang = entry[lang] === undefined ? "en" : selected.lang;
   }
   if (noteBody) {
     const active = noteBody.querySelector(lang === "zh" ? '[lang="zh-CN"]' : '[lang="en"]')
