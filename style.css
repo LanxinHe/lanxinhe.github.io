@@ -71,6 +71,29 @@ button:focus-visible, a:focus-visible {
   a[href], button:enabled { cursor: var(--paw), pointer; }
 }
 
+/* A short-lived ink mark, centred on the click. */
+.paw-print {
+  position: fixed;
+  z-index: 4;
+  width: 26px;
+  height: 26px;
+  margin: -13px;
+  pointer-events: none;
+  user-select: none;
+  fill: #d66b37;
+  stroke: var(--paper);
+  stroke-width: .8;
+  paint-order: stroke fill;
+  animation: paw-fade 1.65s both;
+}
+.beyond .paw-print { fill: #647189; }
+@keyframes paw-fade {
+  0%   { opacity: .5; transform: scale(.78); }
+  7%   { opacity: .88; transform: scale(1); }
+  22%  { opacity: .8; }
+  100% { opacity: 0; transform: scale(1); }
+}
+
 .wrap { width: min(86%, 1216px); margin-inline: auto; }
 .masthead, nav, .actions, .masthead a, .primary, .profiles, .profiles a, footer {
   display: flex;

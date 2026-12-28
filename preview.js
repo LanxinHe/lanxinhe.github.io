@@ -160,6 +160,35 @@ if (filters) {
   filters.hidden = false;
 }
 
+// Use the cat from the current page. Leave native clicks and navigation untouched.
+const pawMotion = window.matchMedia(
+  "screen and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (not (forced-colors: active))"
+);
+const pawTemplate = document.createElement("template");
+pawTemplate.innerHTML = `
+  <svg class="paw-print" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+    <ellipse cx="4.3" cy="10" rx="2.1" ry="3" transform="rotate(-24 4.3 10)"/>
+    <ellipse cx="9.2" cy="5.9" rx="2.2" ry="3.3" transform="rotate(-8 9.2 5.9)"/>
+    <ellipse cx="15.1" cy="6" rx="2.2" ry="3.3" transform="rotate(8 15.1 6)"/>
+    <ellipse cx="19.9" cy="10.2" rx="2.1" ry="3" transform="rotate(24 19.9 10.2)"/>
+    <path d="M5.2 18.1C5.2 15.9 7.3 15.4 8.6 13.1C10.4 10 13.7 10 15.6 13.1C16.9 15.3 19 16 19 18.1C19 21 16.8 21.9 14.6 21C13 20.4 11.2 20.4 9.5 21C7.2 21.8 5.2 20.8 5.2 18.1Z"/>
+  </svg>`;
+let pawAngle = -13;
+document.addEventListener("click", event => {
+  if (!pawMotion.matches || event.button !== 0 || !event.detail ||
+      (event.pointerType && event.pointerType !== "mouse") ||
+      event.target.closest(".gallery, dialog") || !window.getSelection()?.isCollapsed) return;
+
+  const print = pawTemplate.content.firstElementChild.cloneNode(true);
+  print.style.left = event.clientX + "px";
+  print.style.top = event.clientY + "px";
+  print.style.rotate = pawAngle + "deg";
+  pawAngle = -pawAngle;
+  print.addEventListener("animationend", () => print.remove());
+  print.addEventListener("animationcancel", () => print.remove());
+  document.body.append(print);
+}, { passive: true });
+
 // Original schematic illustrations for each paper, independent of the published figures.
 function dot(ctx, x, y, radius, color) {
   ctx.fillStyle = color;
